@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>오늘 뭐 먹지?</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Pretendard:wght@600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #F7F9FC;
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 85%;
+            max-width: 400px;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .title {
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .menu-box {
+            background: #FFF0F0;
+            border: 2px solid #FFEDED;
+            border-radius: 20px;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        #category {
+            font-size: 0.9rem;
+            color: #FF4757;
+            font-weight: bold;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+
+        #menu-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2D3436;
+            word-break: keep-all;
+        }
+
+        .btn {
+            background: #FF4757;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 18px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(255, 71, 87, 0.3);
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            background: #E84118;
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #A4B0BE;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="title">🍱 오늘 뭐 먹지?</div>
+        
+        <div class="menu-box" id="menu-box">
+            <div id="category">카테고리</div>
+            <div id="menu-name">메뉴 뽑기!</div>
+        </div>
+
+        <button class="btn" onclick="startSlot()">메뉴 정해줘!</button>
+        
+        <div class="footer-text">고민하지 말고 맛있게 드세요!</div>
+    </div>
+
+    <script>
+        const menuList = [
+            {c:"한식", n:"김치찌개"}, {c:"한식", n:"된장찌개"}, {c:"한식", n:"제육볶음"}, {c:"한식", n:"비빔밥"}, {c:"한식", n:"불고기"},
+            {c:"한식", n:"뼈해장국"}, {c:"한식", n:"순두부찌개"}, {c:"한식", n:"부대찌개"}, {c:"한식", n:"닭볶음탕"}, {c:"한식", n:"보쌈"},
+            {c:"한식", n:"육개장"}, {c:"한식", n:"냉면"}, {c:"한식", n:"칼국수"}, {c:"한식", n:"콩나물국밥"}, {c:"한식", n:"갈비탕"},
+            {c:"양식", n:"까르보나라"}, {c:"양식", n:"미트볼 파스타"}, {c:"양식", n:"알리오올리오"}, {c:"양식", n:"피자"}, {c:"양식", n:"수제버거"},
+            {c:"양식", n:"함박스테이크"}, {c:"양식", n:"돈까스"}, {c:"양식", n:"샌드위치"}, {c:"양식", n:"리조또"}, {c:"양식", n:"스테이크"},
+            {c:"일식", n:"모듬초밥"}, {c:"일식", n:"가츠동"}, {c:"일식", n:"사케동"}, {c:"일식", n:"규동"}, {c:"일식", n:"라멘"},
+            {c:"일식", n:"우동"}, {c:"일식", n:"메밀소바"}, {c:"일식", n:"돈카츠"}, {c:"일식", n:"회덮밥"}, {c:"일식", n:"일본식카레"},
+            {c:"중식", n:"짜장면"}, {c:"중식", n:"짬뽕"}, {c:"중식", n:"볶음밥"}, {c:"중식", n:"탕수육"}, {c:"중식", n:"마라탕"},
+            {c:"중식", n:"꿔바로우"}, {c:"중식", n:"잡채밥"}, {c:"중식", n:"양장피"}, {c:"분식", n:"떡볶이"}, {c:"분식", n:"김밥"},
+            {c:"분식", n:"라면"}, {c:"동남아", n:"쌀국수"}, {c:"동남아", n:"팟타이"}, {c:"멕시칸", n:"타코"}, {c:"치킨", n:"치킨"}
+        ];
+
+        let isRunning = false;
+
+        function startSlot() {
+            if (isRunning) return;
+            
+            const categoryDisp = document.getElementById('category');
+            const nameDisp = document.getElementById('menu-name');
+            const menuBox = document.getElementById('menu-box');
+            
+            isRunning = true;
+            menuBox.style.background = "#FFF0F0";
+            
+            let count = 0;
+            const timer = setInterval(() => {
+                const random = menuList[Math.floor(Math.random() * menuList.length)];
+                categoryDisp.innerText = random.c;
+                nameDisp.innerText = random.n;
+                count++;
+                
+                if (count > 25) {
+                    clearInterval(timer);
+                    isRunning = false;
+                    menuBox.style.background = "#E1F5FE"; // 결정 완료 시 색상 변경
+                    nameDisp.style.color = "#0288D1";
+                    setTimeout(() => { nameDisp.style.color = "#2D3436"; }, 1000);
+                }
+            }, 60);
+        }
+    </script>
+</body>
+</html>
